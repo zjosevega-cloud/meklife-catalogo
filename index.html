@@ -73,7 +73,7 @@ footer.site-footer{background:var(--mk-dark)}
   </div>
 </footer>
 
-<a class="btn btn-success rounded-pill fw-bold shadow position-fixed bottom-0 end-0 m-3 wa-float" href="https://wa.me/573011301848" target="_blank" rel="noopener">WhatsApp</a>
+<a class="btn btn-success rounded-pill fw-bold shadow position-fixed bottom-0 end-0 m-3 wa-float" id="waFloat" href="https://wa.me/573011301848?text=Hola%20MEKLIFE%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener">WhatsApp</a>
 
 <div class="offcanvas offcanvas-end" tabindex="-1" id="drawer" aria-labelledby="cartTitle">
   <div class="offcanvas-header border-bottom">
@@ -89,6 +89,9 @@ footer.site-footer{background:var(--mk-dark)}
       <input id="cname" class="form-control" placeholder="Tu nombre">
       <input id="cphone" class="form-control" placeholder="Tu teléfono (para confirmar tu pedido)" inputmode="tel">
       <input id="cdir" class="form-control" placeholder="Dirección o punto de entrega (opcional)">
+      <label class="small fw-semibold text-secondary mb-0" for="preview">Tu mensaje</label>
+      <textarea id="preview" class="form-control small" rows="6" readonly></textarea>
+      <button class="btn btn-outline-primary btn-sm" id="copyBtn" type="button">Copiar mensaje</button>
       <button class="btn btn-success btn-lg w-100 fw-bold mt-2" id="send" type="button">Enviar pedido por WhatsApp</button>
       <p class="small text-secondary mb-0">Se abrirá WhatsApp con tu pedido. El precio final se confirma al enviar.</p>
       <p id="msg" class="small text-danger fw-semibold mb-0" role="alert"></p>
@@ -240,6 +243,7 @@ function updateCartUI() {
     row.append(n1, q, s, rm); lines.appendChild(row);
   });
   document.getElementById('total').textContent = fmt(total);
+  renderPreview();
 }
 
 function payloadOf(tipo, estado, name, phone, dir, total) {
@@ -285,10 +289,30 @@ function sendOrder() {
   location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(o.txt);
 }
 
+// Vista previa del mensaje dentro del carrito (así se ve lo que se enviará)
+function renderPreview() {
+  const box = document.getElementById('preview');
+  if (!box) return;
+  if (!cart.some(i => i.qty > 0)) { box.value = 'Agrega productos para ver tu mensaje aquí.'; return; }
+  box.value = buildOrderText(document.getElementById('cname').value.trim(), document.getElementById('cdir').value.trim()).txt;
+}
+
 const drawerEl = document.getElementById('drawer');
 const drawer = bootstrap.Offcanvas.getOrCreateInstance(drawerEl);
 document.getElementById('cartBtn').onclick = () => { updateCartUI(); drawer.show(); };
 document.getElementById('send').onclick = sendOrder;
+['cname', 'cdir'].forEach(id => document.getElementById(id).addEventListener('input', renderPreview));
+document.getElementById('copyBtn').onclick = async () => {
+  const box = document.getElementById('preview');
+  if (!cart.some(i => i.qty > 0)) return;
+  box.select();
+  try { await navigator.clipboard.writeText(box.value); document.getElementById('msg').textContent = 'Mensaje copiado.'; }
+  catch (e) { document.execCommand('copy'); document.getElementById('msg').textContent = 'Mensaje copiado.'; }
+};
+// Botón flotante: si hay productos en el carrito, abre el carrito; si no, saluda por WhatsApp
+document.getElementById('waFloat').onclick = e => {
+  if (cart.some(i => i.qty > 0)) { e.preventDefault(); updateCartUI(); drawer.show(); }
+};
 document.getElementById('q').addEventListener('input', e => { term = e.target.value; filter(); });
 document.getElementById('logo').src = 'img/logo.webp';
 
