@@ -283,7 +283,7 @@ async function loadProducts() {
   const idx = name => head.indexOf(name);
   const I = { code: idx('codigo'), n: idx('nombre'), l: idx('laboratorio'), c: idx('categoria'), p: idx('precio_cop'), d: idx('disponible'), img: idx('imagen'), url: idx('imagen_url') };
   P = table.slice(1).filter(r => r[I.n]).filter(r => !(I.d >= 0 && norm(r[I.d]) === 'no')).map(r => {
-    const price = Math.round(parseFloat(String(r[I.p]).replace(/[^0-9.]/g, '')) || 0);
+    const price = parseInt(String(r[I.p]).replace(/[^0-9]/g, ''), 10) || 0;
     const x = { code: r[I.code], n: r[I.n], l: r[I.l] || '', c: r[I.c] || 'Otros', p: price, img: r[I.img] || '', u: I.url >= 0 ? (r[I.url] || '') : '' };
     x.k = norm(x.n + ' ' + x.l + ' ' + x.c + ' ' + x.code);
     return x;
