@@ -88,6 +88,7 @@ footer .tags span{background:rgba(255,255,255,.14);border-radius:12px;padding:4p
   <div id="lines"></div>
   <div class="tot"><span>Total estimado</span><span id="total">$ 0</span></div>
   <input id="cname" placeholder="Tu nombre">
+  <input id="cphone" placeholder="Tu teléfono (para confirmar tu pedido)" inputmode="tel">
   <input id="cdir" placeholder="Dirección o punto de entrega (opcional)">
   <button class="send" id="send">Enviar pedido por WhatsApp</button>
   <p class="note">Se abrirá WhatsApp con tu pedido. El precio final se confirma al enviar.</p>
@@ -98,6 +99,10 @@ const SHEET_ID = "1Pg0RlAz4JZ3TnP2PpuELUtY5XlPAs1fR1GYATALmsu0";
 const WA = "573011301848";
 const CATS = ["Medicamentos", "Cabello", "Cuidado personal", "Vitaminas", "Primeros auxilios", "Belleza y piel", "Salud sexual", "Hogar y papelería", "Bebés y maternidad", "Snacks y bebidas"];
 const KEY = "meklife:cart:v1";
+// URL del Apps Script (termina en /exec). Pégala aquí después de implementarlo.
+const LOG_URL = "";
+const LOG_TOKEN = "meklife-2026-cambia-esto";
+let sentFlag = false;
 
 const fmt = v => '$ ' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -128,7 +133,7 @@ const cartQty = code => (cart.find(i => i.code === code) || { qty: 0 }).qty;
 
 function buildChips() {
   const el = document.getElementById('chips'); el.innerHTML = '';
-  ['Todos'].concat(CATS).forEach(c => {
+  ['Todos'].concat([...new Set(P.map(x => x.c))].sort((a, b) => a.localeCompare(b, 'es'))).forEach(c => {
     const b = document.createElement('button');
     b.className = 'chip' + (c === cat ? ' on' : ''); b.textContent = c;
     b.onclick = () => { cat = c; buildChips(); filter(); };
@@ -138,7 +143,7 @@ function buildChips() {
 
 function card(x) {
   const d = document.createElement('article'); d.className = 'card';
-  const img = document.createElement('img'); img.loading = 'lazy'; img.alt = ''; img.src = 'img/' + x.img;
+  const img = document.createElement('img'); img.loading = 'lazy'; img.alt = ''; img.src = x.u || ('img/' + x.img);
   img.onerror = () => { img.style.visibility = 'hidden'; };
   const inf = document.createElement('div'); inf.className = 'info';
   const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = x.n;
@@ -229,9 +234,24 @@ function updateCartUI() {
   document.getElementById('total').textContent = fmt(total);
 }
 
+function payloadOf(tipo, estado, name, phone, dir, total) {
+  return JSON.stringify({
+    token: LOG_TOKEN, tipo: tipo, estado: estado, cliente: name || '', telefono: phone || '',
+    direccion: dir || '', total: total || 0, origen: 'web',
+    items: cart.map(i => ({ code: i.code, name: i.name, qty: i.qty, price: i.price }))
+  });
+}
+
+function logOrder(tipo, estado, name, phone, dir, total) {
+  if (!LOG_URL) return;
+  fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+                   body: payloadOf(tipo, estado, name, phone, dir, total) }).catch(() => {});
+}
+
 function sendOrder() {
   if (!cart.length) return;
   const name = document.getElementById('cname').value.trim();
+  const phone = document.getElementById('cphone').value.trim();
   const dir = document.getElementById('cdir').value.trim();
   let total = 0;
   let txt = 'Hola MEKLIFE, quiero hacer este pedido:\n\n';
@@ -242,6 +262,8 @@ function sendOrder() {
   txt += '\nTotal estimado: ' + fmt(total);
   if (name) txt += '\nNombre: ' + name;
   if (dir) txt += '\nDirección: ' + dir;
+  sentFlag = true;
+  logOrder('Pedido', 'Enviado a WhatsApp', name, phone, dir, total);
   window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
 }
 
@@ -259,15 +281,22 @@ async function loadProducts() {
   const table = parseCSV(await res.text());
   const head = table[0].map(h => norm(h).trim());
   const idx = name => head.indexOf(name);
-  const I = { code: idx('codigo'), n: idx('nombre'), l: idx('laboratorio'), c: idx('categoria'), p: idx('precio_cop'), d: idx('disponible'), img: idx('imagen') };
+  const I = { code: idx('codigo'), n: idx('nombre'), l: idx('laboratorio'), c: idx('categoria'), p: idx('precio_cop'), d: idx('disponible'), img: idx('imagen'), url: idx('imagen_url') };
   P = table.slice(1).filter(r => r[I.n]).filter(r => !(I.d >= 0 && norm(r[I.d]) === 'no')).map(r => {
     const price = Math.round(parseFloat(String(r[I.p]).replace(/[^0-9.]/g, '')) || 0);
-    const x = { code: r[I.code], n: r[I.n], l: r[I.l] || '', c: r[I.c] || 'Otros', p: price, img: r[I.img] || '' };
+    const x = { code: r[I.code], n: r[I.n], l: r[I.l] || '', c: r[I.c] || 'Otros', p: price, img: r[I.img] || '', u: I.url >= 0 ? (r[I.url] || '') : '' };
     x.k = norm(x.n + ' ' + x.l + ' ' + x.c + ' ' + x.code);
     return x;
   }).filter(x => x.p > 0);
   buildChips(); filter(); updateCartUI();
 }
+
+// Carrito abandonado: si el cliente sale de la página con productos sin enviar
+window.addEventListener('pagehide', () => {
+  if (!LOG_URL || sentFlag || !cart.length) return;
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  navigator.sendBeacon(LOG_URL, payloadOf('Abandonado', 'Carrito sin enviar', '', '', '', total));
+});
 
 loadProducts().catch(() => {
   document.getElementById('count').textContent = '';
