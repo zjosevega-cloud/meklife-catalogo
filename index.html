@@ -4,96 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo MEKLIFE S.A.S.</title>
+<link href="vendor/bootstrap.min.css" rel="stylesheet">
 <style>
-:root{--teal:#266c78;--teal-d:#1b4f59;--mint:#b2d6b1;--bg:#f4f8f8;--ink:#1d2b2e;--mut:#5d7074}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:80px}
-header{background:var(--teal);color:#fff;padding:14px;position:sticky;top:0;z-index:10}
-.top{display:flex;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
-.brand img{width:52px;height:52px;border-radius:10px;background:#fff;object-fit:contain;flex:0 0 auto}
-.brand h1{font-size:18px;margin:0;line-height:1.2}
-.brand small{opacity:.9;font-size:12px}
-.cartbtn{background:#fff;color:var(--teal-d);border:0;border-radius:22px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
-.search input{width:100%;margin-top:10px;padding:11px 14px;border:0;border-radius:24px;font-size:16px;outline:none;background:#fff;color:var(--ink)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none;background:#fff;border-bottom:1px solid #dfe9e9}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:20px;padding:7px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
-.chip.on{background:var(--teal);color:#fff}
-.count{padding:10px 14px 0;font-size:13px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px 12px 20px}
-@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
-.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column}
-.card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;display:block}
-.info{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
-.name{font-size:13.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.lab{font-size:11.5px;color:var(--mut)}
-.price{margin-top:auto;padding-top:4px;font-size:16px;font-weight:700;color:var(--teal-d)}
-.add{margin-top:6px;width:100%;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px;font-size:14px;font-weight:600;cursor:pointer}
-.qty{margin-top:6px;display:flex;align-items:center;justify-content:space-between;background:var(--mint);border-radius:10px;padding:4px}
-.qty button{width:34px;height:34px;border:0;border-radius:8px;background:#fff;color:var(--teal-d);font-size:18px;font-weight:700;cursor:pointer}
-.qty span{font-weight:700;color:var(--teal-d)}
-.more{display:block;margin:6px auto 18px;background:var(--teal);color:#fff;border:0;border-radius:22px;padding:11px 22px;font-size:15px;cursor:pointer}
-.empty{text-align:center;color:var(--mut);padding:40px 16px;grid-column:1/-1}
-.msg{padding:30px 16px;text-align:center;color:var(--mut)}
-footer{background:var(--teal-d);color:#e6f2f1;padding:18px 16px 24px;font-size:13px;line-height:1.6}
-footer .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
-footer .tags span{background:rgba(255,255,255,.14);border-radius:12px;padding:4px 10px;font-size:12px}
-.wa{position:fixed;right:14px;bottom:14px;background:#25d366;color:#fff;text-decoration:none;border-radius:28px;padding:12px 18px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:20;font-size:15px}
-#drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:30}
-#drawer.open{display:block}
-#panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px}
-@media(min-width:760px){#panel{left:auto;right:0;top:0;bottom:0;width:420px;max-height:none;border-radius:0}}
-#panel h2{margin:0 0 10px;font-size:18px;color:var(--teal-d)}
-.line{display:grid;grid-template-columns:1fr auto;gap:4px 10px;border-bottom:1px solid #e6eeee;padding:10px 0}
-.line .n{font-size:14px;font-weight:600}
-.line .s{font-size:13px;color:var(--mut)}
-.line .q{display:flex;align-items:center;gap:6px}
-.line .q button{width:30px;height:30px;border:0;border-radius:8px;background:var(--mint);color:var(--teal-d);font-weight:700;cursor:pointer}
-.line .rm{grid-column:1/-1;background:none;border:0;color:#b03a3a;text-align:left;padding:0;font-size:12px;cursor:pointer}
-.tot{display:flex;justify-content:space-between;font-size:17px;font-weight:700;margin:14px 0 10px;color:var(--teal-d)}
-#panel input{width:100%;padding:11px;border:1px solid #cfdcdc;border-radius:10px;font-size:15px;margin-bottom:10px}
-.send{width:100%;background:#25d366;color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
-.close{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:var(--mut)}
-.note{font-size:12px;color:var(--mut);margin-top:8px}
+/* Identidad MEKLIFE: se cambia aquí y se propaga a todo el sitio */
+:root{
+  --bs-primary:#266c78; --bs-primary-rgb:38,108,120;
+  --bs-success:#25d366; --bs-success-rgb:37,211,102;
+  --mk-dark:#1b4f59; --mk-mint:#b2d6b1;
+}
+body{background:#f4f8f8}
+.btn-primary{--bs-btn-bg:#266c78;--bs-btn-border-color:#266c78;--bs-btn-hover-bg:#1b4f59;--bs-btn-hover-border-color:#1b4f59;--bs-btn-active-bg:#1b4f59;--bs-btn-active-border-color:#1b4f59;--bs-btn-focus-shadow-rgb:38,108,120}
+.btn-outline-primary{--bs-btn-color:#266c78;--bs-btn-border-color:#266c78;--bs-btn-hover-bg:#266c78;--bs-btn-hover-border-color:#266c78;--bs-btn-active-bg:#266c78;--bs-btn-active-border-color:#266c78;--bs-btn-focus-shadow-rgb:38,108,120}
+.btn-link{--bs-btn-color:#1b4f59}
+.navbar-mk{background:var(--bs-primary)}
+.navbar-mk .brand-logo{width:48px;height:48px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
+.product-card{transition:box-shadow .15s}
+.product-card:hover{box-shadow:0 .5rem 1rem rgba(0,0,0,.12)!important}
+.product-card img{aspect-ratio:1/1;object-fit:contain;background:#fff}
+.name-clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.9em}
+.price-mk{font-size:1.1rem;font-weight:700;color:var(--mk-dark)}
+.chips-scroll{scrollbar-width:none}
+.chips-scroll::-webkit-scrollbar{display:none}
+.qty-box{background:var(--mk-mint)}
+footer.site-footer{background:var(--mk-dark)}
+.wa-float{z-index:1050}
 </style>
 </head>
-<body>
-<header>
-  <div class="top">
-    <div class="brand">
-      <img id="logo" alt="MEKLIFE">
-      <div><h1>MEKLIFE S.A.S.</h1><small>Catálogo · Precios en COP</small></div>
+<body class="pb-5">
+
+<header class="navbar-mk sticky-top shadow-sm">
+  <div class="container-fluid px-3 py-2">
+    <div class="d-flex align-items-center gap-2 w-100">
+      <img id="logo" class="brand-logo" alt="MEKLIFE">
+      <div class="flex-grow-1 text-white lh-sm">
+        <div class="fw-bold fs-6">MEKLIFE S.A.S.</div>
+        <small class="opacity-75">Catálogo · Precios en COP</small>
+      </div>
+      <button class="btn btn-light btn-sm fw-semibold rounded-pill text-nowrap" id="cartBtn" type="button">
+        Carrito <span class="badge bg-primary rounded-pill" id="cartN">0</span>
+      </button>
     </div>
-    <button class="cartbtn" id="cartBtn">Carrito (<span id="cartN">0</span>)</button>
+    <div class="mt-2">
+      <input id="q" class="form-control form-control-lg rounded-pill" type="search" placeholder="Buscar producto, marca o laboratorio" autocomplete="off">
+    </div>
   </div>
-  <div class="search"><input id="q" type="search" placeholder="Buscar producto, marca o laboratorio" autocomplete="off"></div>
 </header>
-<nav class="chips" id="chips"></nav>
-<div class="count" id="count">Cargando productos…</div>
-<main class="grid" id="grid"></main>
-<div id="more"></div>
-<footer>
-  <strong>MEKLIFE S.A.S.</strong><br>
-  NIT 902.092.106-8 · Matrícula No. 944.036<br>
-  Domicilio Barranquilla · Tel. (301) 130-1848
-  <div class="tags"><span>Calidad garantizada</span><span>Distribución segura y oportuna</span><span>Aliados para tu empresa o institución</span></div>
+
+<nav class="bg-white border-bottom">
+  <div class="chips-scroll d-flex gap-2 overflow-x-auto px-3 py-2" id="chips"></div>
+</nav>
+
+<div class="container-fluid px-3 pt-3">
+  <p class="small text-secondary mb-2" id="count">Cargando productos…</p>
+  <main class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2 g-md-3" id="grid"></main>
+  <div id="more"></div>
+</div>
+
+<footer class="site-footer text-white-50 py-4 mt-4">
+  <div class="container-fluid px-3 small lh-lg">
+    <strong class="text-white">MEKLIFE S.A.S.</strong><br>
+    NIT 902.092.106-8 · Matrícula No. 944.036<br>
+    Domicilio Barranquilla · Tel. (301) 130-1848
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      <span class="badge bg-white bg-opacity-10 fw-normal">Calidad garantizada</span>
+      <span class="badge bg-white bg-opacity-10 fw-normal">Distribución segura y oportuna</span>
+      <span class="badge bg-white bg-opacity-10 fw-normal">Aliados para tu empresa o institución</span>
+    </div>
+  </div>
 </footer>
-<a class="wa" href="https://wa.me/573011301848" target="_blank" rel="noopener">WhatsApp</a>
 
-<div id="drawer"><div id="panel">
-  <button class="close" id="closeBtn" aria-label="Cerrar">×</button>
-  <h2>Tu pedido</h2>
-  <div id="lines"></div>
-  <div class="tot"><span>Total estimado</span><span id="total">$ 0</span></div>
-  <input id="cname" placeholder="Tu nombre">
-  <input id="cphone" placeholder="Tu teléfono (para confirmar tu pedido)" inputmode="tel">
-  <input id="cdir" placeholder="Dirección o punto de entrega (opcional)">
-  <button class="send" id="send">Enviar pedido por WhatsApp</button>
-  <p class="note">Se abrirá WhatsApp con tu pedido. El precio final se confirma al enviar.</p>
-</div></div>
+<a class="btn btn-success rounded-pill fw-bold shadow position-fixed bottom-0 end-0 m-3 wa-float" href="https://wa.me/573011301848" target="_blank" rel="noopener">WhatsApp</a>
 
+<div class="offcanvas offcanvas-end" tabindex="-1" id="drawer" aria-labelledby="cartTitle">
+  <div class="offcanvas-header border-bottom">
+    <h2 class="offcanvas-title h5 mb-0 text-primary" id="cartTitle">Tu pedido</h2>
+    <button type="button" class="btn-close" id="closeBtn" aria-label="Cerrar"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div id="lines"></div>
+    <div class="d-flex justify-content-between fs-5 fw-bold text-primary mt-3 mb-3">
+      <span>Total estimado</span><span id="total">$ 0</span>
+    </div>
+    <div class="vstack gap-2">
+      <input id="cname" class="form-control" placeholder="Tu nombre">
+      <input id="cphone" class="form-control" placeholder="Tu teléfono (para confirmar tu pedido)" inputmode="tel">
+      <input id="cdir" class="form-control" placeholder="Dirección o punto de entrega (opcional)">
+      <button class="btn btn-success btn-lg w-100 fw-bold mt-2" id="send" type="button">Enviar pedido por WhatsApp</button>
+      <p class="small text-secondary mb-0">Se abrirá WhatsApp con tu pedido. El precio final se confirma al enviar.</p>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
 <script>
 const SHEET_ID = "1jLhL3X3Qa6A3jtdOg79Xg6kROLTzh6B2pnSrQ0yZqfs";
 const WA = "573011301848";
@@ -135,35 +137,40 @@ function buildChips() {
   const el = document.getElementById('chips'); el.innerHTML = '';
   ['Todos'].concat([...new Set(P.map(x => x.c))].sort((a, b) => a.localeCompare(b, 'es'))).forEach(c => {
     const b = document.createElement('button');
-    b.className = 'chip' + (c === cat ? ' on' : ''); b.textContent = c;
+    b.type = 'button';
+    b.className = 'btn btn-sm rounded-pill flex-shrink-0 ' + (c === cat ? 'btn-primary' : 'btn-outline-primary');
+    b.textContent = c;
     b.onclick = () => { cat = c; buildChips(); filter(); };
     el.appendChild(b);
   });
 }
 
 function card(x) {
-  const d = document.createElement('article'); d.className = 'card';
-  const img = document.createElement('img'); img.loading = 'lazy'; img.alt = ''; img.src = x.u || ('img/' + x.img);
+  const col = document.createElement('div'); col.className = 'col';
+  const d = document.createElement('article'); d.className = 'card product-card h-100 border-0 shadow-sm rounded-4 overflow-hidden';
+  const img = document.createElement('img'); img.loading = 'lazy'; img.alt = ''; img.className = 'card-img-top'; img.src = x.u || ('img/' + x.img);
   img.onerror = () => { img.style.visibility = 'hidden'; };
-  const inf = document.createElement('div'); inf.className = 'info';
-  const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = x.n;
-  const lb = document.createElement('div'); lb.className = 'lab'; lb.textContent = x.l;
-  const pr = document.createElement('div'); pr.className = 'price'; pr.textContent = fmt(x.p);
-  inf.append(nm, lb, pr);
+  const body = document.createElement('div'); body.className = 'card-body d-flex flex-column p-2';
+  const nm = document.createElement('div'); nm.className = 'name-clamp small fw-semibold lh-sm'; nm.textContent = x.n;
+  const lb = document.createElement('div'); lb.className = 'small text-secondary'; lb.textContent = x.l;
+  const pr = document.createElement('div'); pr.className = 'price-mk mt-auto pt-1'; pr.textContent = fmt(x.p);
+  body.append(nm, lb, pr);
   const q = cartQty(x.code);
   if (q === 0) {
-    const b = document.createElement('button'); b.className = 'add'; b.textContent = 'Agregar';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'add btn btn-primary btn-sm w-100 mt-2 fw-semibold';
+    b.textContent = 'Agregar';
     b.onclick = () => changeQty(x, 1);
-    inf.appendChild(b);
+    body.appendChild(b);
   } else {
-    const box = document.createElement('div'); box.className = 'qty';
-    const minus = document.createElement('button'); minus.textContent = '−'; minus.onclick = () => changeQty(x, -1);
-    const s = document.createElement('span'); s.textContent = q;
-    const plus = document.createElement('button'); plus.textContent = '+'; plus.onclick = () => changeQty(x, 1);
-    box.append(minus, s, plus); inf.appendChild(box);
+    const box = document.createElement('div'); box.className = 'qty qty-box d-flex align-items-center justify-content-between rounded-3 p-1 mt-2';
+    const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'btn btn-light btn-sm fw-bold'; minus.textContent = '−'; minus.onclick = () => changeQty(x, -1);
+    const s = document.createElement('span'); s.className = 'fw-bold text-primary'; s.textContent = q;
+    const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'btn btn-light btn-sm fw-bold'; plus.textContent = '+'; plus.onclick = () => changeQty(x, 1);
+    box.append(minus, s, plus); body.appendChild(box);
   }
-  d.append(img, inf);
-  return d;
+  d.append(img, body);
+  col.appendChild(d);
+  return col;
 }
 
 function more() {
@@ -175,7 +182,7 @@ function more() {
   document.getElementById('count').textContent = list.length + ' producto(s)';
   const m = document.getElementById('more'); m.innerHTML = '';
   if (shown < list.length) {
-    const b = document.createElement('button'); b.className = 'more';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'more btn btn-outline-primary rounded-pill d-block mx-auto my-3 px-4';
     b.textContent = 'Mostrar más (' + (list.length - shown) + ')'; b.onclick = more; m.appendChild(b);
   }
 }
@@ -186,7 +193,7 @@ function filter() {
   shown = 0;
   const grid = document.getElementById('grid'); grid.innerHTML = '';
   if (!list.length) {
-    grid.innerHTML = '<p class="empty">No encontramos productos con esa búsqueda.</p>';
+    grid.innerHTML = '<p class="empty col-12 text-center text-secondary py-5">No encontramos productos con esa búsqueda.</p>';
     document.getElementById('count').textContent = '0 productos';
     document.getElementById('more').innerHTML = ''; return;
   }
@@ -213,21 +220,21 @@ function updateCartUI() {
   document.getElementById('cartN').textContent = n;
   const lines = document.getElementById('lines'); lines.innerHTML = '';
   let total = 0;
-  if (!cart.length) { lines.innerHTML = '<p class="msg">Tu carrito está vacío.</p>'; }
+  if (!cart.length) { lines.innerHTML = '<p class="text-center text-secondary py-4">Tu carrito está vacío.</p>'; }
   cart.forEach(i => {
     total += i.price * i.qty;
-    const row = document.createElement('div'); row.className = 'line';
-    const n1 = document.createElement('div'); n1.className = 'n'; n1.textContent = i.name;
-    const q = document.createElement('div'); q.className = 'q';
-    const minus = document.createElement('button'); minus.textContent = '−';
-    const span = document.createElement('span'); span.textContent = i.qty;
-    const plus = document.createElement('button'); plus.textContent = '+';
+    const row = document.createElement('div'); row.className = 'border-bottom py-2';
+    const n1 = document.createElement('div'); n1.className = 'fw-semibold small'; n1.textContent = i.name;
+    const q = document.createElement('div'); q.className = 'd-flex align-items-center gap-2 mt-1';
+    const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'btn btn-outline-primary btn-sm'; minus.textContent = '−';
+    const span = document.createElement('span'); span.className = 'fw-bold'; span.textContent = i.qty;
+    const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'btn btn-outline-primary btn-sm'; plus.textContent = '+';
     const x = P.find(p => p.code === i.code);
     minus.onclick = () => x && changeQty(x, -1);
     plus.onclick = () => x && changeQty(x, 1);
     q.append(minus, span, plus);
-    const s = document.createElement('div'); s.className = 's'; s.textContent = fmt(i.price) + ' c/u · ' + fmt(i.price * i.qty);
-    const rm = document.createElement('button'); rm.className = 'rm'; rm.textContent = 'Quitar';
+    const s = document.createElement('div'); s.className = 'small text-secondary mt-1'; s.textContent = fmt(i.price) + ' c/u · ' + fmt(i.price * i.qty);
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn btn-link btn-sm text-danger p-0 mt-1'; rm.textContent = 'Quitar';
     rm.onclick = () => { cart = cart.filter(c => c !== i); saveCart(); updateCartUI(); refreshCards(); };
     row.append(n1, q, s, rm); lines.appendChild(row);
   });
@@ -267,9 +274,9 @@ function sendOrder() {
   window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
 }
 
-document.getElementById('cartBtn').onclick = () => { updateCartUI(); document.getElementById('drawer').classList.add('open'); };
-document.getElementById('closeBtn').onclick = () => document.getElementById('drawer').classList.remove('open');
-document.getElementById('drawer').onclick = e => { if (e.target.id === 'drawer') e.target.classList.remove('open'); };
+const drawerEl = document.getElementById('drawer');
+const drawer = bootstrap.Offcanvas.getOrCreateInstance(drawerEl);
+document.getElementById('cartBtn').onclick = () => { updateCartUI(); drawer.show(); };
 document.getElementById('send').onclick = sendOrder;
 document.getElementById('q').addEventListener('input', e => { term = e.target.value; filter(); });
 document.getElementById('logo').src = 'img/logo.webp';
@@ -300,7 +307,7 @@ window.addEventListener('pagehide', () => {
 
 loadProducts().catch(() => {
   document.getElementById('count').textContent = '';
-  document.getElementById('grid').innerHTML = '<p class="msg" style="grid-column:1/-1">No pudimos cargar los productos. Revisa tu conexión e intenta de nuevo.</p>';
+  document.getElementById('grid').innerHTML = '<p class="col-12 text-center text-secondary py-5">No pudimos cargar los productos. Revisa tu conexión e intenta de nuevo.</p>';
 });
 </script>
 </body>
