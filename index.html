@@ -78,7 +78,7 @@ footer.site-footer{background:var(--mk-dark)}
 <div class="offcanvas offcanvas-end" tabindex="-1" id="drawer" aria-labelledby="cartTitle">
   <div class="offcanvas-header border-bottom">
     <h2 class="offcanvas-title h5 mb-0 text-primary" id="cartTitle">Tu pedido</h2>
-    <button type="button" class="btn-close" id="closeBtn" aria-label="Cerrar"></button>
+    <button type="button" class="btn-close" id="closeBtn" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
   </div>
   <div class="offcanvas-body">
     <div id="lines"></div>
@@ -91,6 +91,7 @@ footer.site-footer{background:var(--mk-dark)}
       <input id="cdir" class="form-control" placeholder="Dirección o punto de entrega (opcional)">
       <button class="btn btn-success btn-lg w-100 fw-bold mt-2" id="send" type="button">Enviar pedido por WhatsApp</button>
       <p class="small text-secondary mb-0">Se abrirá WhatsApp con tu pedido. El precio final se confirma al enviar.</p>
+      <p id="msg" class="small text-danger fw-semibold mb-0" role="alert"></p>
     </div>
   </div>
 </div>
@@ -251,27 +252,37 @@ function payloadOf(tipo, estado, name, phone, dir, total) {
 
 function logOrder(tipo, estado, name, phone, dir, total) {
   if (!LOG_URL) return;
-  fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
-                   body: payloadOf(tipo, estado, name, phone, dir, total) }).catch(() => {});
+  const body = payloadOf(tipo, estado, name, phone, dir, total);
+  // sendBeacon sobrevive a la navegación hacia WhatsApp; fetch podría cancelarse
+  if (navigator.sendBeacon && navigator.sendBeacon(LOG_URL, body)) return;
+  fetch(LOG_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: body, keepalive: true }).catch(() => {});
 }
 
-function sendOrder() {
-  if (!cart.length) return;
-  const name = document.getElementById('cname').value.trim();
-  const phone = document.getElementById('cphone').value.trim();
-  const dir = document.getElementById('cdir').value.trim();
+function buildOrderText(name, dir) {
   let total = 0;
   let txt = 'Hola MEKLIFE, quiero hacer este pedido:\n\n';
   cart.forEach(i => {
     total += i.price * i.qty;
-    txt += '• ' + i.qty + ' x ' + i.name + ' (cód. ' + i.code + ') — ' + fmt(i.price * i.qty) + '\n';
+    txt += '• ' + i.qty + ' x ' + (i.name || i.n || i.code) + ' (cód. ' + i.code + ') — ' + fmt(i.price * i.qty) + '\n';
   });
   txt += '\nTotal estimado: ' + fmt(total);
   if (name) txt += '\nNombre: ' + name;
   if (dir) txt += '\nDirección: ' + dir;
+  return { txt: txt, total: total };
+}
+
+function sendOrder() {
+  const msg = document.getElementById('msg');
+  msg.textContent = '';
+  if (!cart.some(i => i.qty > 0)) { msg.textContent = 'Tu carrito está vacío. Agrega productos antes de enviar.'; return; }
+  const name = document.getElementById('cname').value.trim();
+  const phone = document.getElementById('cphone').value.trim();
+  const dir = document.getElementById('cdir').value.trim();
+  const o = buildOrderText(name, dir);
   sentFlag = true;
-  logOrder('Pedido', 'Enviado a WhatsApp', name, phone, dir, total);
-  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  logOrder('Pedido', 'Enviado a WhatsApp', name, phone, dir, o.total);
+  // Misma pestaña: las ventanas emergentes suelen bloquearse en el celular y dejaban el botón sin efecto
+  location.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(o.txt);
 }
 
 const drawerEl = document.getElementById('drawer');
