@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo MEKLIFE S.A.S.</title>
+<style>
+:root{--teal:#266c78;--teal-d:#1b4f59;--mint:#b2d6b1;--bg:#f4f8f8;--ink:#1d2b2e;--mut:#5d7074}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:80px}
+header{background:var(--teal);color:#fff;padding:14px;position:sticky;top:0;z-index:10}
+.top{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.brand img{width:52px;height:52px;border-radius:10px;background:#fff;object-fit:contain;flex:0 0 auto}
+.brand h1{font-size:18px;margin:0;line-height:1.2}
+.brand small{opacity:.9;font-size:12px}
+.cartbtn{background:#fff;color:var(--teal-d);border:0;border-radius:22px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.search input{width:100%;margin-top:10px;padding:11px 14px;border:0;border-radius:24px;font-size:16px;outline:none;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none;background:#fff;border-bottom:1px solid #dfe9e9}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--teal);color:var(--teal);background:#fff;border-radius:20px;padding:7px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--teal);color:#fff}
+.count{padding:10px 14px 0;font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px 12px 20px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;display:block}
+.info{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.name{font-size:13.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lab{font-size:11.5px;color:var(--mut)}
+.price{margin-top:auto;padding-top:4px;font-size:16px;font-weight:700;color:var(--teal-d)}
+.add{margin-top:6px;width:100%;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px;font-size:14px;font-weight:600;cursor:pointer}
+.qty{margin-top:6px;display:flex;align-items:center;justify-content:space-between;background:var(--mint);border-radius:10px;padding:4px}
+.qty button{width:34px;height:34px;border:0;border-radius:8px;background:#fff;color:var(--teal-d);font-size:18px;font-weight:700;cursor:pointer}
+.qty span{font-weight:700;color:var(--teal-d)}
+.more{display:block;margin:6px auto 18px;background:var(--teal);color:#fff;border:0;border-radius:22px;padding:11px 22px;font-size:15px;cursor:pointer}
+.empty{text-align:center;color:var(--mut);padding:40px 16px;grid-column:1/-1}
+.msg{padding:30px 16px;text-align:center;color:var(--mut)}
+footer{background:var(--teal-d);color:#e6f2f1;padding:18px 16px 24px;font-size:13px;line-height:1.6}
+footer .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+footer .tags span{background:rgba(255,255,255,.14);border-radius:12px;padding:4px 10px;font-size:12px}
+.wa{position:fixed;right:14px;bottom:14px;background:#25d366;color:#fff;text-decoration:none;border-radius:28px;padding:12px 18px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:20;font-size:15px}
+#drawer{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:30}
+#drawer.open{display:block}
+#panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px}
+@media(min-width:760px){#panel{left:auto;right:0;top:0;bottom:0;width:420px;max-height:none;border-radius:0}}
+#panel h2{margin:0 0 10px;font-size:18px;color:var(--teal-d)}
+.line{display:grid;grid-template-columns:1fr auto;gap:4px 10px;border-bottom:1px solid #e6eeee;padding:10px 0}
+.line .n{font-size:14px;font-weight:600}
+.line .s{font-size:13px;color:var(--mut)}
+.line .q{display:flex;align-items:center;gap:6px}
+.line .q button{width:30px;height:30px;border:0;border-radius:8px;background:var(--mint);color:var(--teal-d);font-weight:700;cursor:pointer}
+.line .rm{grid-column:1/-1;background:none;border:0;color:#b03a3a;text-align:left;padding:0;font-size:12px;cursor:pointer}
+.tot{display:flex;justify-content:space-between;font-size:17px;font-weight:700;margin:14px 0 10px;color:var(--teal-d)}
+#panel input{width:100%;padding:11px;border:1px solid #cfdcdc;border-radius:10px;font-size:15px;margin-bottom:10px}
+.send{width:100%;background:#25d366;color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+.close{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <img id="logo" alt="MEKLIFE">
+      <div><h1>MEKLIFE S.A.S.</h1><small>Catálogo · Precios en COP</small></div>
+    </div>
+    <button class="cartbtn" id="cartBtn">Carrito (<span id="cartN">0</span>)</button>
+  </div>
+  <div class="search"><input id="q" type="search" placeholder="Buscar producto, marca o laboratorio" autocomplete="off"></div>
+</header>
+<nav class="chips" id="chips"></nav>
+<div class="count" id="count">Cargando productos…</div>
+<main class="grid" id="grid"></main>
+<div id="more"></div>
+<footer>
+  <strong>MEKLIFE S.A.S.</strong><br>
+  NIT 902.092.106-8 · Matrícula No. 944.036<br>
+  Domicilio Barranquilla · Tel. (301) 130-1848
+  <div class="tags"><span>Calidad garantizada</span><span>Distribución segura y oportuna</span><span>Aliados para tu empresa o institución</span></div>
+</footer>
+<a class="wa" href="https://wa.me/573011301848" target="_blank" rel="noopener">WhatsApp</a>
+
+<div id="drawer"><div id="panel">
+  <button class="close" id="closeBtn" aria-label="Cerrar">×</button>
+  <h2>Tu pedido</h2>
+  <div id="lines"></div>
+  <div class="tot"><span>Total estimado</span><span id="total">$ 0</span></div>
+  <input id="cname" placeholder="Tu nombre">
+  <input id="cdir" placeholder="Dirección o punto de entrega (opcional)">
+  <button class="send" id="send">Enviar pedido por WhatsApp</button>
+  <p class="note">Se abrirá WhatsApp con tu pedido. El precio final se confirma al enviar.</p>
+</div></div>
+
+<script>
+const SHEET_ID = "1Pg0RlAz4JZ3TnP2PpuELUtY5XlPAs1fR1GYATALmsu0";
+const WA = "573011301848";
+const CATS = ["Medicamentos", "Cabello", "Cuidado personal", "Vitaminas", "Primeros auxilios", "Belleza y piel", "Salud sexual", "Hogar y papelería", "Bebés y maternidad", "Snacks y bebidas"];
+const KEY = "meklife:cart:v1";
+
+const fmt = v => '$ ' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/* CSV parser (handles quoted fields) */
+function parseCSV(text) {
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { f += '"'; i++; }
+      else if (c === '"') q = false;
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); out.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f.length || row.length) { row.push(f); out.push(row); }
+  return out;
+}
+
+let P = [], cat = 'Todos', term = '', shown = 0, list = [];
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { cart = []; }
+const saveCart = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
+const cartQty = code => (cart.find(i => i.code === code) || { qty: 0 }).qty;
+
+function buildChips() {
+  const el = document.getElementById('chips'); el.innerHTML = '';
+  ['Todos'].concat(CATS).forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (c === cat ? ' on' : ''); b.textContent = c;
+    b.onclick = () => { cat = c; buildChips(); filter(); };
+    el.appendChild(b);
+  });
+}
+
+function card(x) {
+  const d = document.createElement('article'); d.className = 'card';
+  const img = document.createElement('img'); img.loading = 'lazy'; img.alt = ''; img.src = 'img/' + x.img;
+  img.onerror = () => { img.style.visibility = 'hidden'; };
+  const inf = document.createElement('div'); inf.className = 'info';
+  const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = x.n;
+  const lb = document.createElement('div'); lb.className = 'lab'; lb.textContent = x.l;
+  const pr = document.createElement('div'); pr.className = 'price'; pr.textContent = fmt(x.p);
+  inf.append(nm, lb, pr);
+  const q = cartQty(x.code);
+  if (q === 0) {
+    const b = document.createElement('button'); b.className = 'add'; b.textContent = 'Agregar';
+    b.onclick = () => changeQty(x, 1);
+    inf.appendChild(b);
+  } else {
+    const box = document.createElement('div'); box.className = 'qty';
+    const minus = document.createElement('button'); minus.textContent = '−'; minus.onclick = () => changeQty(x, -1);
+    const s = document.createElement('span'); s.textContent = q;
+    const plus = document.createElement('button'); plus.textContent = '+'; plus.onclick = () => changeQty(x, 1);
+    box.append(minus, s, plus); inf.appendChild(box);
+  }
+  d.append(img, inf);
+  return d;
+}
+
+function more() {
+  const grid = document.getElementById('grid');
+  const end = Math.min(shown + 60, list.length);
+  const frag = document.createDocumentFragment();
+  for (let j = shown; j < end; j++) frag.appendChild(card(list[j]));
+  grid.appendChild(frag); shown = end;
+  document.getElementById('count').textContent = list.length + ' producto(s)';
+  const m = document.getElementById('more'); m.innerHTML = '';
+  if (shown < list.length) {
+    const b = document.createElement('button'); b.className = 'more';
+    b.textContent = 'Mostrar más (' + (list.length - shown) + ')'; b.onclick = more; m.appendChild(b);
+  }
+}
+
+function filter() {
+  const words = norm(term).trim().split(/\s+/).filter(Boolean);
+  list = P.filter(x => (cat === 'Todos' || x.c === cat) && words.every(w => x.k.includes(w)));
+  shown = 0;
+  const grid = document.getElementById('grid'); grid.innerHTML = '';
+  if (!list.length) {
+    grid.innerHTML = '<p class="empty">No encontramos productos con esa búsqueda.</p>';
+    document.getElementById('count').textContent = '0 productos';
+    document.getElementById('more').innerHTML = ''; return;
+  }
+  more();
+}
+
+function changeQty(x, delta) {
+  const it = cart.find(i => i.code === x.code);
+  if (it) { it.qty += delta; if (it.qty <= 0) cart = cart.filter(i => i !== it); }
+  else if (delta > 0) cart.push({ code: x.code, name: x.n, price: x.p, qty: delta });
+  saveCart(); updateCartUI(); refreshCards();
+}
+
+function refreshCards() {
+  const start = 0, end = shown;
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (let j = start; j < end; j++) grid.appendChild(card(list[j]));
+  if (!list.length) filter();
+}
+
+function updateCartUI() {
+  const n = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartN').textContent = n;
+  const lines = document.getElementById('lines'); lines.innerHTML = '';
+  let total = 0;
+  if (!cart.length) { lines.innerHTML = '<p class="msg">Tu carrito está vacío.</p>'; }
+  cart.forEach(i => {
+    total += i.price * i.qty;
+    const row = document.createElement('div'); row.className = 'line';
+    const n1 = document.createElement('div'); n1.className = 'n'; n1.textContent = i.name;
+    const q = document.createElement('div'); q.className = 'q';
+    const minus = document.createElement('button'); minus.textContent = '−';
+    const span = document.createElement('span'); span.textContent = i.qty;
+    const plus = document.createElement('button'); plus.textContent = '+';
+    const x = P.find(p => p.code === i.code);
+    minus.onclick = () => x && changeQty(x, -1);
+    plus.onclick = () => x && changeQty(x, 1);
+    q.append(minus, span, plus);
+    const s = document.createElement('div'); s.className = 's'; s.textContent = fmt(i.price) + ' c/u · ' + fmt(i.price * i.qty);
+    const rm = document.createElement('button'); rm.className = 'rm'; rm.textContent = 'Quitar';
+    rm.onclick = () => { cart = cart.filter(c => c !== i); saveCart(); updateCartUI(); refreshCards(); };
+    row.append(n1, q, s, rm); lines.appendChild(row);
+  });
+  document.getElementById('total').textContent = fmt(total);
+}
+
+function sendOrder() {
+  if (!cart.length) return;
+  const name = document.getElementById('cname').value.trim();
+  const dir = document.getElementById('cdir').value.trim();
+  let total = 0;
+  let txt = 'Hola MEKLIFE, quiero hacer este pedido:\n\n';
+  cart.forEach(i => {
+    total += i.price * i.qty;
+    txt += '• ' + i.qty + ' x ' + i.name + ' (cód. ' + i.code + ') — ' + fmt(i.price * i.qty) + '\n';
+  });
+  txt += '\nTotal estimado: ' + fmt(total);
+  if (name) txt += '\nNombre: ' + name;
+  if (dir) txt += '\nDirección: ' + dir;
+  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+}
+
+document.getElementById('cartBtn').onclick = () => { updateCartUI(); document.getElementById('drawer').classList.add('open'); };
+document.getElementById('closeBtn').onclick = () => document.getElementById('drawer').classList.remove('open');
+document.getElementById('drawer').onclick = e => { if (e.target.id === 'drawer') e.target.classList.remove('open'); };
+document.getElementById('send').onclick = sendOrder;
+document.getElementById('q').addEventListener('input', e => { term = e.target.value; filter(); });
+document.getElementById('logo').src = 'img/logo.webp';
+
+async function loadProducts() {
+  const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv';
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const table = parseCSV(await res.text());
+  const head = table[0].map(h => norm(h).trim());
+  const idx = name => head.indexOf(name);
+  const I = { code: idx('codigo'), n: idx('nombre'), l: idx('laboratorio'), c: idx('categoria'), p: idx('precio_cop'), d: idx('disponible'), img: idx('imagen') };
+  P = table.slice(1).filter(r => r[I.n]).filter(r => !(I.d >= 0 && norm(r[I.d]) === 'no')).map(r => {
+    const price = Math.round(parseFloat(String(r[I.p]).replace(/[^0-9.]/g, '')) || 0);
+    const x = { code: r[I.code], n: r[I.n], l: r[I.l] || '', c: r[I.c] || 'Otros', p: price, img: r[I.img] || '' };
+    x.k = norm(x.n + ' ' + x.l + ' ' + x.c + ' ' + x.code);
+    return x;
+  }).filter(x => x.p > 0);
+  buildChips(); filter(); updateCartUI();
+}
+
+loadProducts().catch(() => {
+  document.getElementById('count').textContent = '';
+  document.getElementById('grid').innerHTML = '<p class="msg" style="grid-column:1/-1">No pudimos cargar los productos. Revisa tu conexión e intenta de nuevo.</p>';
+});
+</script>
+</body>
+</html>
